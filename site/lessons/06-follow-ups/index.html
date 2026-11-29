@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>6.1 · Follow-ups против расписаний: дедлайны, которые агент ставит сам себе - ИИ-агенты на практике</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+  :root { --bg: #0B0F19; --card: #111827; --text: #F3F4F6; --muted: #9CA3AF; --accent: #8B5CF6; --accent2: #06B6D4; --border: rgba(255,255,255,0.08); --success: #10B981; --warning: #F59E0B; --danger: #EF4444; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; overflow-x: hidden; }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 16px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  header .container { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.1rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .lesson-header { padding: 32px 0 16px; }
+  .lesson-header .phase { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .lesson-header h1 { margin: 8px 0; font-size: 1.8rem; line-height: 1.25; }
+  .lesson-header .meta { color: var(--muted); font-size: 0.9rem; }
+  .section { margin: 28px 0; }
+  .section h2 { color: var(--accent); font-size: 1.2rem; margin-bottom: 12px; }
+  .section h3 { color: var(--accent2); font-size: 1.05rem; margin: 20px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 14px 0; }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-success { border-left: 4px solid var(--success); }
+  .card-warning { border-left: 4px solid var(--warning); }
+  .highlight { background: rgba(139,92,246,0.1); padding: 2px 6px; border-radius: 4px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 8px 0; padding-left: 28px; position: relative; }
+  .checklist li:before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+  .example { background: rgba(6,182,212,0.05); border: 1px solid rgba(6,182,212,0.2); border-radius: 8px; padding: 14px; margin: 12px 0; }
+  .example-label { color: var(--accent2); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-footer { display: flex; justify-content: space-between; padding: 32px 0; border-top: 1px solid var(--border); margin-top: 32px; flex-wrap: wrap; gap: 8px; }
+  .nav-btn { padding: 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; transition: all 0.2s; }
+  .nav-btn:hover { border-color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); }
+  footer { padding: 32px 16px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
+  .card + .card { margin-top: 40px; }
+  .quiz-option + .quiz-option { margin-top: 8px; }
+  .card-accent:has(.quiz-option) { border-left: none; border-top: 3px solid var(--accent); }
+  .quiz-option { display: block; word-wrap: break-word; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; cursor: pointer; transition: all 0.2s; }
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+  .quiz-option.disabled { opacity: 0.5; pointer-events: none; }
+  .result { display: none; padding: 16px; border-radius: 8px; margin: 16px 0; }
+  .result.show { display: block; }
+  pre { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+  ul, ol { padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--accent); font-weight: 600; }
+  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .compare-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  @media (max-width: 768px) {
+    .lesson-header h1 { font-size: 1.4rem; }
+    .compare-box { grid-template-columns: 1fr; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="../../index.html" class="logo">🧠 ИИ-агенты на практике</a>
+    <a href="../../catalog.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">← Каталог</a> <span style="color: var(--border); margin: 0 8px;">|</span> <a href="../../glossary.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">📖 Термины</a>
+  </div>
+</header>
+
+<article class="container">
+
+  <div class="lesson-header">
+    <div class="phase">⚡ УРОВЕНЬ 6 · ВСЕГДА ВКЛЮЧЁННЫЙ АГЕНТ</div>
+    <h1>6.1 · Follow-ups против расписаний: дедлайны, которые агент ставит сам себе</h1>
+    <div class="meta">🎯 С кодом (Python) · ✅ Интерактивный квиз · ⏱️ ~12 минут</div>
+  </div>
+
+  <!-- ЗАЧЕМ -->
+  <div class="section">
+    <h2>🎯 Зачем это бизнесу</h2>
+    <p>Демон из урока 5.3 работает 24/7, но пока живёт по приказу извне: человек сказал «проверяй каждый день в 9:00» - он и проверяет. Между тем половина настоящих дедлайнов рождается внутри работы, а не в календаре. Агент разбирает переписку и видит «тендер открывает подачу заявок 2 декабря». Ведёт семейный проект и помнит «документы на программу запросить не позже 20-го». Если эти даты не записать, они исчезнут вместе с сессией: не записано - не существует (урок 1.1).</p>
+    <p>Решение - <span class="highlight">follow-up</span>: дедлайн, который агент ставит сам себе. Не «буди меня каждый понедельник», а «вернись к этому не позже 27 декабря». Расписание спрашивает, который час. Follow-up спрашивает, выполнено ли условие. Сдвиг мышления: агент перестаёт быть будильником и становится напарником, который помнит то, что вы оба один раз упомянули.</p>
+  </div>
+
+  <!-- ЧТО ИЗУЧАЕМ -->
+  <div class="section">
+    <h2>📚 Что изучаем</h2>
+
+    <h3>Живой пример: файл памяти агента</h3>
+    <p>В нашей практике follow-up'ы лежат в обычном JSON-файле в папке памяти агента. Владелец может его открыть и прочитать - это тот же принцип «файл побеждает память» из урока 1.2. Вот реальная запись:</p>
+    <div class="card card-accent">
+      <pre>{
+  "id": "sch-opening-progs-2026-12-27",
+  "due": "2026-12-27",
+  "tz": "Europe/Moscow",
+  "task": "Opening-программы открываются 02-05.01 (NUS Youth 02.01, HKU SI 05.01) - по правилу плана подаём в первую неделю. Напомнить владельцу + начать заполнение анкет.",
+  "done_at": null
+}</pre>
+    </div>
+    <p>Пять полей, каждый со смыслом:</p>
+    <ul>
+      <li><code>id</code> - откуда взялся follow-up и когда: пригодится в журнале инцидентов (урок 3.4)</li>
+      <li><code>due</code> - дедлайн, не дата «интересно бы узнать»</li>
+      <li><code>tz</code> - часовой пояс владельца. Дедлайн «27 декабря» по Москве и по Сингапуру - разные моменты, вопрос часового пояса решается один раз, в схеме</li>
+      <li><code>task</code> - что сделать, включая кому сообщить. Follow-up без действия - пустой звук</li>
+      <li><code>done_at</code> - <code>null</code>, пока живой; время закрытия после срабатывания. Follow-up одноразовый: сработал - умер</li>
+    </ul>
+
+    <h3>Код проверки: один виток тихого цикла</h3>
+    <p>Проверка идёт в тихом цикле демона (heartbeat из урока 5.3) первым делом, до разбора новых задач: сначала обещания, потом новое.</p>
+    <div class="card card-accent">
+      <pre># followups.py - проверка follow-up'ов в тихом цикле
+import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from pathlib import Path
+
+STORE = Path("memory/follow-ups.json")
+
+def load():
+    return json.loads(STORE.read_text(encoding="utf-8"))
+
+def save(data):
+    STORE.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                     encoding="utf-8")
+
+def due(now=None):
+    """Живые follow-up'ы, у которых наступил дедлайн."""
+    now = now or datetime.now().astimezone()
+    out = []
+    for it in load()["items"]:
+        if it["done_at"]:
+            continue
+        tz = ZoneInfo(it.get("tz", "UTC"))
+        deadline = datetime.fromisoformat(it["due"]).replace(tzinfo=tz)
+        if now >= deadline:
+            out.append(it)
+    return out
+
+def complete(item_id):
+    """Закрыть после того, как ушло в батч владельцу (урок 6.3)."""
+    data = load()
+    for it in data["items"]:
+        if it["id"] == item_id:
+            it["done_at"] = datetime.now().isoformat(timespec="seconds")
+    save(data)</pre>
+    </div>
+
+    <h3>Четыре правила, которые делают follow-up follow-up'ом</h3>
+    <div class="card">
+      <p><strong>1. Ставит агент, а не человек.</strong> Владелец не заводит напоминания руками. Он читает файл памяти, потому что тот лежит в папке проекта. Появление follow-up'а - следствие работы, а не настройки.</p>
+      <p><strong>2. Сработавший уходит батчем.</strong> Не отдельным пушем в 07:42, а строкой в одном вечернем сообщении (урок 6.3). Одно касание вместо пяти.</p>
+      <p><strong>3. Условие выполнено - снять молча.</strong> Если к 27 декабря анкеты уже заполнены, follow-up закрывается без звука. Молчаливое снятие - норма, а не исключение. Иначе агент превращается в навязчивого секретаря.</p>
+      <p><strong>4. <code>done_at</code> после отправки, не при создании.</strong> Запись ставится, когда напоминание реально ушло владельцу. Иначе follow-up умрёт, так и не напомнив.</p>
+    </div>
+
+    <h3>Cron против follow-up</h3>
+    <div class="card">
+      <table>
+        <tr><th>Вопрос</th><th>cron</th><th>follow-up</th></tr>
+        <tr><td>Кто ставит</td><td>Человек, раз и навсегда</td><td>Агент, из контекста текущей работы</td></tr>
+        <tr><td>Сколько живёт</td><td>Вечно, пока не удалили</td><td>Одноразовый: сработал - done_at</td></tr>
+        <tr><td>Что будит</td><td>Часы</td><td>Дедлайн плюс ещё не выполненное условие</td></tr>
+        <tr><td>Задача отменена</td><td>Всё равно будит, прогон пустой</td><td>Снимается молча при проверке условия</td></tr>
+        <tr><td>Что при перезапуске</td><td>Ничего, расписание внешнее</td><td>Всё переживает: состояние в файле</td></tr>
+      </table>
+    </div>
+
+    <div class="example">
+      <div class="example-label">Пример · из нашей практики</div>
+      <p>Две opening-программы открывают приём 2-5 января. Агент в ноябре сам ставит follow-up на 27 декабря: «напомнить владельцу + начать заполнение анкет». Если к этой дате анкеты уже готовы (условие выполнено), follow-up снимается без сообщения. Если нет - владелец получает одну строку в вечернем батче, а не пять напоминаний за неделю.</p>
+    </div>
+    <div class="card card-warning">
+      <p><strong>Ловушка «напоминалки».</strong> Соблазн - превратить follow-up в микро-cron: «проверять документы каждый день до 20-го». Не надо. Дедлайн один, проверка условия одна, сообщение одно. Повторяющийся follow-up - это уже расписание, и его место в cron (урок 5.3), а не в этом файле.</p>
+    </div>
+  </div>
+
+  <!-- КАК ПРИМЕНИТЬ -->
+  <div class="section">
+    <h2>🛠️ Как применить</h2>
+    <div class="card card-success">
+      <h4>🛒 Закупки: вернуться к тендеру в день открытия</h4>
+      <p>Агент видит в переписке «подача заявок открывается 15-го». Ставит follow-up на 15-е: «проверить площадку, подготовить пакет». Если заявка уже подана раньше - снимается молча. Закупщик не держит дату в голове месяц.</p>
+    </div>
+    <div class="card card-success">
+      <h4>⚖️ Юристы: ответ контрагента к дате</h4>
+      <p>Ушло письмо с вопросом по договору. Агент ставит follow-up на дату, когда обычно приходит ответ по таким письмам: «ответа нет - напомнить владельцу, предложить эскалацию». Юрист не проверяет исходящие каждое утро.</p>
+    </div>
+    <div class="card card-success">
+      <h4>👥 HR: вернуться к кандидату через неделю</h4>
+      <p>Кандидат попросил неделю на решение по офферу. Follow-up ровно через семь дней: «срок вышел, написать кандидату». Если кандидат сам написал раньше - снят молча. Рекрутер не ведёт таблицу «кому когда писать».</p>
+    </div>
+  </div>
+
+  <!-- ЧЕКЛИСТ -->
+  <div class="section">
+    <h2>✅ Чеклист принятия результата</h2>
+    <ul class="checklist">
+      <li>Follow-up'ы лежат в файле памяти агента, владелец может их прочитать</li>
+      <li>У каждого есть due, часовой пояс и конкретное действие, включая кому сообщить</li>
+      <li>Проверка идёт первым витком тихого цикла, до разбора новых задач</li>
+      <li>Сработавшие уходят одним батчем, done_at проставляется после отправки</li>
+      <li>Выполненные условия снимаются молча, без сообщений владельцу</li>
+      <li>Повторяющиеся напоминания не плодятся: это работа cron, а не follow-up'а</li>
+    </ul>
+  </div>
+
+  <!-- КВИЗ -->
+  <div class="section">
+    <h2>📝 Проверка понимания</h2>
+    <div class="card card-accent">
+      <p><strong>Вопрос 1:</strong> Чем follow-up отличается от cron-задачи?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Ничем, это два названия одного механизма</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Follow-up ставит сам агент из контекста работы и одноразовый: сработал - done_at. cron ставит человек и будит по часам, сколько бы ни было смысла</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Follow-up работает только внутри одной сессии, cron - между сессиями</div>
+      <div class="result" id="result1"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 2:</strong> Дедлайн follow-up'а наступил, но условие уже выполнено (документы пришли). Что делает агент?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Всё равно напоминает: дедлайн есть - сообщение будет</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Закрывает follow-up молча: проставляет done_at, не беспокоит владельца</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Переносит follow-up на неделю вперёд на всякий случай</div>
+      <div class="result" id="result2"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 3:</strong> Когда проставляется done_at?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) При создании follow-up'а, сразу</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">B) Когда агент вспомнил про него в середине работы</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">C) После того, как напоминание реально ушло владельцу в батче</div>
+      <div class="result" id="result3"></div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ -->
+  <div class="section">
+    <div class="card card-success">
+      <h3>🎯 Главное из урока</h3>
+      <p><strong>Расписание - приказ извне, follow-up - обязательство агента перед самим собой.</strong> Демон, который умеет ставить себе follow-up'ы, перестаёт быть будильником. Он помнит дедлайны, которые родились в переписке, проверяет их в тихом цикле, шлёт одним батчем и молча снимает то, что уже не нужно. Владелец получает одну строку вовремя вместо потока напоминаний.</p>
+    </div>
+    <div class="card">
+      <p style="color: var(--muted); font-size: 0.85rem;">📚 По мотивам статьи Anthropic «Building always-on agents» (ноябрь 2026) и практики памяти агента Kimicito (memory/follow-ups.json); примеры адаптированы.</p>
+    </div>
+  </div>
+
+  <div class="nav-footer">
+    <a href="../05-learn-command/index.html" class="nav-btn">← Предыдущий урок</a>
+    <a href="../06-deferred-calls/index.html" class="nav-btn primary">Следующий урок →</a>
+  </div>
+
+</article>
+<footer>
+  <div class="container">
+    <p>© 2026 Artur A. · ИИ-агенты на практике</p>
+  </div>
+</footer>
+
+<script>
+function checkAnswer(element, isCorrect) {
+  const card = element.closest('.card');
+  const options = card.querySelectorAll('.quiz-option');
+  const resultDiv = card.querySelector('.result');
+  if (isCorrect) {
+    options.forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      if (opt === element) opt.classList.add('correct');
+      else opt.classList.add('disabled');
+    });
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(16,185,129,0.1)';
+    resultDiv.style.border = '1px solid var(--success)';
+    resultDiv.innerHTML = '<strong>✅ Правильно!</strong>';
+  } else {
+    element.classList.add('wrong');
+    element.style.pointerEvents = 'none';
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(245,158,11,0.1)';
+    resultDiv.style.border = '1px solid var(--warning)';
+    resultDiv.innerHTML = '<strong>⚠️ Не совсем. Попробуйте другой вариант.</strong>';
+  }
+}
+</script>
+
+</body>
+</html>

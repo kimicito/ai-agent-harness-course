@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>6.3 · Входящие и исходящие: очереди, батчи, приоритеты - ИИ-агенты на практике</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+  :root { --bg: #0B0F19; --card: #111827; --text: #F3F4F6; --muted: #9CA3AF; --accent: #8B5CF6; --accent2: #06B6D4; --border: rgba(255,255,255,0.08); --success: #10B981; --warning: #F59E0B; --danger: #EF4444; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; overflow-x: hidden; }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 16px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  header .container { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.1rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .lesson-header { padding: 32px 0 16px; }
+  .lesson-header .phase { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .lesson-header h1 { margin: 8px 0; font-size: 1.8rem; line-height: 1.25; }
+  .lesson-header .meta { color: var(--muted); font-size: 0.9rem; }
+  .section { margin: 28px 0; }
+  .section h2 { color: var(--accent); font-size: 1.2rem; margin-bottom: 12px; }
+  .section h3 { color: var(--accent2); font-size: 1.05rem; margin: 20px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 14px 0; }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-success { border-left: 4px solid var(--success); }
+  .card-warning { border-left: 4px solid var(--warning); }
+  .highlight { background: rgba(139,92,246,0.1); padding: 2px 6px; border-radius: 4px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 8px 0; padding-left: 28px; position: relative; }
+  .checklist li:before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+  .example { background: rgba(6,182,212,0.05); border: 1px solid rgba(6,182,212,0.2); border-radius: 8px; padding: 14px; margin: 12px 0; }
+  .example-label { color: var(--accent2); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-footer { display: flex; justify-content: space-between; padding: 32px 0; border-top: 1px solid var(--border); margin-top: 32px; flex-wrap: wrap; gap: 8px; }
+  .nav-btn { padding: 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; transition: all 0.2s; }
+  .nav-btn:hover { border-color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); }
+  footer { padding: 32px 16px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
+  .card + .card { margin-top: 40px; }
+  .quiz-option + .quiz-option { margin-top: 8px; }
+  .card-accent:has(.quiz-option) { border-left: none; border-top: 3px solid var(--accent); }
+  .quiz-option { display: block; word-wrap: break-word; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; cursor: pointer; transition: all 0.2s; }
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+  .quiz-option.disabled { opacity: 0.5; pointer-events: none; }
+  .result { display: none; padding: 16px; border-radius: 8px; margin: 16px 0; }
+  .result.show { display: block; }
+  pre { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+  ul, ol { padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--accent); font-weight: 600; }
+  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .compare-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  @media (max-width: 768px) {
+    .lesson-header h1 { font-size: 1.4rem; }
+    .compare-box { grid-template-columns: 1fr; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="../../index.html" class="logo">🧠 ИИ-агенты на практике</a>
+    <a href="../../catalog.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">← Каталог</a> <span style="color: var(--border); margin: 0 8px;">|</span> <a href="../../glossary.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">📖 Термины</a>
+  </div>
+</header>
+
+<article class="container">
+
+  <div class="lesson-header">
+    <div class="phase">⚡ УРОВЕНЬ 6 · ВСЕГДА ВКЛЮЧЁННЫЙ АГЕНТ</div>
+    <h1>6.3 · Входящие и исходящие: очереди, батчи, приоритеты</h1>
+    <div class="meta">🎯 С кодом (Python) · ✅ Интерактивный квиз · ⏱️ ~12 минут</div>
+  </div>
+
+  <!-- ЗАЧЕМ -->
+  <div class="section">
+    <h2>🎯 Зачем это бизнесу</h2>
+    <p>Демон научился напоминать (урок 6.1) и ждать ответов (урок 6.2). Теперь про сами потоки сообщений. Если каждое событие уходит владельцу мгновенно, телефон превращается в пожарную сирену: тридцать пушей в день, владелец отключает уведомления и пропускает единственное важное. Сообщение - не событие, а задача с приоритетом и окном отправки.</p>
+    <p>Паттерн <span class="highlight">inbox/outbox</span> переносит дисциплину почты в работу агента. Исходящие падают в очередь и уходят пачками по правилам. Входящие от владельца не выполняются в ту же секунду - их разбирает тихий цикл. Владелец получает два-четыре осмысленных касания в день вместо потока. Тишина агента - тоже функциональность, и в этом уроке она настраивается числами.</p>
+  </div>
+
+  <!-- ЧТО ИЗУЧАЕМ -->
+  <div class="section">
+    <h2>📚 Что изучаем</h2>
+
+    <h3>Outbox: журнал исходящих</h3>
+    <p>Каждое сообщение сначала падает в журнал <code>outbox.jsonl</code> с приоритетом. Отправка - отдельный шаг <code>flush()</code>, который решает по правилам, что уйдёт сейчас, а что дождётся окна. Приоритеты простые и жёсткие:</p>
+    <div class="card">
+      <table>
+        <tr><th>Приоритет</th><th>Что сюда</th><th>Когда уходит</th></tr>
+        <tr><td><strong>P0</strong></td><td>Авария, деньги, дедлайн сегодня</td><td>Сразу, минуя окно и батч</td></tr>
+        <tr><td><strong>P1</strong></td><td>Вопросы ранов, follow-ups, подтверждения</td><td>Ближайшее отправочное окно</td></tr>
+        <tr><td><strong>P2</strong></td><td>Статусы, отчёты, дайджесты</td><td>Окно, один-два раза в день</td></tr>
+      </table>
+      <p style="margin-top:8px; color: var(--muted); font-size: 0.9rem;">Правило: P0 - исключение. Если P0 случается чаще пары раз в день, приоритеты инфлируют, и владелец перестаёт верить срочности вообще. Инфляция приоритетов чинится пост-разбором каждого P0 (урок 6.4).</p>
+    </div>
+
+    <h3>Код: сначала журнал, потом отправка</h3>
+    <div class="card card-accent">
+      <pre># outbox.py - журнал исходящих + отправка батчами
+import json
+from datetime import datetime, time as dtime
+from pathlib import Path
+
+OUTBOX = Path("outbox.jsonl")
+SENT   = Path("outbox.sent.jsonl")
+
+def put(to, text, priority="P1", channel="tg", meta=None):
+    """Сначала в журнал. Отправка - отдельный шаг flush()."""
+    msg = {"ts": datetime.now().isoformat(timespec="seconds"),
+           "to": to, "channel": channel, "priority": priority,
+           "text": text, "meta": meta or {}}
+    with OUTBOX.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(msg, ensure_ascii=False) + "\n")
+
+def _in_window(now):
+    """Два отправочных окна в день: после 09:00 и после 17:00."""
+    t = now.time()
+    return t &gt;= dtime(9, 0) or t &gt;= dtime(17, 0)
+
+def flush(now=None):
+    """P0 уходит сразу. P1+P2 - одним батчом, в окно."""
+    now = now or datetime.now()
+    msgs = [json.loads(l) for l in
+            OUTBOX.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for m in msgs:
+        if m["priority"] == "P0":
+            send(m)                      # минуем окно и батч
+    if _in_window(now):
+        batch = [m for m in msgs if m["priority"] != "P0"]
+        if batch:
+            send(one_digest(batch))      # одно сообщение, секции
+    with SENT.open("a", encoding="utf-8") as f:   # след для аудита
+        for m in msgs:
+            f.write(json.dumps(m, ensure_ascii=False) + "\n")
+    OUTBOX.write_text("", encoding="utf-8")       # очередь пуста</pre>
+    </div>
+    <p>Три свойства этой схемы. <strong>Журнал - это след для аудита</strong> (урок 3.5): «что агент хотел сказать и что сказал» лежит в двух файлах, расхождение видно. <strong>Батч - одно сообщение с секциями</strong>, а не пять пушей подряд: один заголовок «Дайджест 17:00», внутри вопрос по тендеру, follow-up про документы, статус мониторинга. <strong>P0 тоже проходит через журнал</strong>: отправляется немедленно, но запись остаётся, иначе след теряется.</p>
+
+    <h3>Inbox: входящие тоже очередь</h3>
+    <p>Ответы владельца не выполняются в ту же секунду. Сообщение падает в <code>inbox.jsonl</code>, тихий цикл разбирает очередь: сначала подтверждение приёма, потом действие. Подтверждение - это тоже сообщение, и оно уходит через тот же outbox.</p>
+    <div class="card card-accent">
+      <pre># inbox.py - разбор входящих от владельца
+def handle(msg):
+    ack(msg)                                  # «принял, отвечу к окну»
+    if msg.get("run_id"):                     # ответ на вопрос рана (6.2)
+        runs.resume(msg["run_id"], msg["text"])
+    else:
+        todo.put(parse(msg["text"]))          # новая задача - в очередь (5.3)</pre>
+    </div>
+    <p>Связка с уроком 6.2 прямая: метка <code>run_id</code> в ответе возобновляет ждущий ран. Связка с уроком 6.1: сработавший follow-up попадает в outbox как P1 и ждёт окна. Очередь собрала весь курс: папка проекта (ур. 1), договоры задач (ур. 2), следы (ур. 3), роли (ур. 4), демон (5.3) - теперь всё это говорит с владельцом дисциплинированно.</p>
+
+    <div class="example">
+      <div class="example-label">Пример · день закупщика</div>
+      <p>За день накопилось: вопрос по спецификации (P1, из паузы рана), follow-up про тендер 15-го (P1), отчёт мониторинга цен (P2), сбой источника данных (P2). Плюс одна авария: прайс главного поставщика исчез, закупка сегодня (P0). В 14:03 владелец получает одно сообщение про P0. В 17:00 - один дайджест с четырьмя секциями. Итого два касания вместо пяти. Каждое прочитано.</p>
+    </div>
+    <div class="card card-warning">
+      <p><strong>Ловушка «мгновенного ответа».</strong> Соблазн настроить агента «отвечать сразу, пока горячо». Так рождается сирена. Окна отправки фиксированы и известны владельцу: он знает, что в 9 и в 17 придёт сводка, а P0 придёт сразу. Предсказуемость - часть доверия (урок 6.4).</p>
+    </div>
+  </div>
+
+  <!-- КАК ПРИМЕНИТЬ -->
+  <div class="section">
+    <h2>🛠️ Как применить</h2>
+    <div class="card card-success">
+      <h4>📥 Ежедневный бриф владельцу</h4>
+      <p>Утреннее окно: что сделано за ночь, какие follow-ups сработали, какие раны ждут ответа, какие задачи в failed/. Один дайджест P2 вместо утреннего допроса агента «ну что там».</p>
+    </div>
+    <div class="card card-success">
+      <h4>🛒 Согласование отклонений по закупке</h4>
+      <p>Поставщик предложил замену позиции. Это P1: уходит в ближайшем окне с вопросом и контекстом (четыре строки из урока 6.2). Закупщик отвечает в своём темпе, ран ждёт на диске.</p>
+    </div>
+    <div class="card card-success">
+      <h4>📈 Мониторинг цен</h4>
+      <p>Изменения цен - P2, в вечерний дайджест с детализацией. Исчезновение цены главного поставщика - P0, сразу. Агент сам не решает, что срочно: правила приоритетов записаны в папке проекта, а не в его голове.</p>
+    </div>
+  </div>
+
+  <!-- ЧЕКЛИСТ -->
+  <div class="section">
+    <h2>✅ Чеклист принятия результата</h2>
+    <ul class="checklist">
+      <li>Каждое исходящее сначала падает в журнал outbox, отправка - отдельным шагом</li>
+      <li>P0 уходит сразу, P1 и P2 - одним батчем в фиксированные окна</li>
+      <li>Батч - одно сообщение с секциями по темам, а не серия пушей</li>
+      <li>Отправленное дублируется в sent-журнал: расхождение «хотел/сказал» видно</li>
+      <li>Входящие разбирает тихий цикл: сначала ack, потом действие</li>
+      <li>Ответ с run_id возобновляет соответствующий ран (урок 6.2)</li>
+    </ul>
+  </div>
+
+  <!-- КВИЗ -->
+  <div class="section">
+    <h2>📝 Проверка понимания</h2>
+    <div class="card card-accent">
+      <p><strong>Вопрос 1:</strong> Зачем сообщение сначала падать в outbox-журнал, а отправлять отдельным шагом?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Чтобы сэкономить на токенах</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Журнал - след для аудита, а отправка по правилам (окна, приоритеты) вместо хаотичных пушей в момент рождения сообщения</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Чтобы сообщения шли быстрее</div>
+      <div class="result" id="result1"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 2:</strong> Что такое «инфляция приоритетов» и почему она опасна?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Когда P0 слишком дешёвые, надо поднять цены</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Когда всё подряд помечено P0, владелец перестаёт верить срочности и перестаёт читать даже настоящие аварии</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Когда приоритетов больше трёх</div>
+      <div class="result" id="result2"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 3:</strong> В окне накопилось пять сообщений P1. Сколько сообщений уйдёт владельцу?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Пять, по одному на каждое</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">B) Ни одного, P1 - это неважно</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">C) Одно: дайджест с пятью секциями</div>
+      <div class="result" id="result3"></div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ -->
+  <div class="section">
+    <div class="card card-success">
+      <h3>🎯 Главное из урока</h3>
+      <p><strong>Сообщение - задача с приоритетом и окном, а не событие.</strong> Outbox дисциплинирует исходящие: журнал, батчи, окна, P0 как редкое исключение со следом. Inbox дисциплинирует входящие: ack сразу, действие - по очереди. Владелец получает два-четыре касания в день, каждое прочитано. Предсказуемость ритма - часть доверия.</p>
+    </div>
+    <div class="card">
+      <p style="color: var(--muted); font-size: 0.85rem;">📚 По мотивам статьи Anthropic «Building always-on agents» (ноябрь 2026); код и примеры адаптированы.</p>
+    </div>
+  </div>
+
+  <div class="nav-footer">
+    <a href="../06-deferred-calls/index.html" class="nav-btn">← Предыдущий урок</a>
+    <a href="../06-noise-budget/index.html" class="nav-btn primary">Следующий урок →</a>
+  </div>
+
+</article>
+<footer>
+  <div class="container">
+    <p>© 2026 Artur A. · ИИ-агенты на практике</p>
+  </div>
+</footer>
+
+<script>
+function checkAnswer(element, isCorrect) {
+  const card = element.closest('.card');
+  const options = card.querySelectorAll('.quiz-option');
+  const resultDiv = card.querySelector('.result');
+  if (isCorrect) {
+    options.forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      if (opt === element) opt.classList.add('correct');
+      else opt.classList.add('disabled');
+    });
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(16,185,129,0.1)';
+    resultDiv.style.border = '1px solid var(--success)';
+    resultDiv.innerHTML = '<strong>✅ Правильно!</strong>';
+  } else {
+    element.classList.add('wrong');
+    element.style.pointerEvents = 'none';
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(245,158,11,0.1)';
+    resultDiv.style.border = '1px solid var(--warning)';
+    resultDiv.innerHTML = '<strong>⚠️ Не совсем. Попробуйте другой вариант.</strong>';
+  }
+}
+</script>
+
+</body>
+</html>

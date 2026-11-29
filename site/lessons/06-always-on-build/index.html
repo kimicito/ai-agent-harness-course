@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>6.5 · Финал: собираем always-on агента из частей курса - ИИ-агенты на практике</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+  :root { --bg: #0B0F19; --card: #111827; --text: #F3F4F6; --muted: #9CA3AF; --accent: #8B5CF6; --accent2: #06B6D4; --border: rgba(255,255,255,0.08); --success: #10B981; --warning: #F59E0B; --danger: #EF4444; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; overflow-x: hidden; }
+  .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 16px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  header .container { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.1rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .lesson-header { padding: 32px 0 16px; }
+  .lesson-header .phase { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .lesson-header h1 { margin: 8px 0; font-size: 1.8rem; line-height: 1.25; }
+  .lesson-header .meta { color: var(--muted); font-size: 0.9rem; }
+  .section { margin: 28px 0; }
+  .section h2 { color: var(--accent); font-size: 1.2rem; margin-bottom: 12px; }
+  .section h3 { color: var(--accent2); font-size: 1.05rem; margin: 20px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 14px 0; }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-success { border-left: 4px solid var(--success); }
+  .card-warning { border-left: 4px solid var(--warning); }
+  .highlight { background: rgba(139,92,246,0.1); padding: 2px 6px; border-radius: 4px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 8px 0; padding-left: 28px; position: relative; }
+  .checklist li:before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+  .example { background: rgba(6,182,212,0.05); border: 1px solid rgba(6,182,212,0.2); border-radius: 8px; padding: 14px; margin: 12px 0; }
+  .example-label { color: var(--accent2); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-footer { display: flex; justify-content: space-between; padding: 32px 0; border-top: 1px solid var(--border); margin-top: 32px; flex-wrap: wrap; gap: 8px; }
+  .nav-btn { padding: 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; transition: all 0.2s; }
+  .nav-btn:hover { border-color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); }
+  footer { padding: 32px 16px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
+  .card + .card { margin-top: 40px; }
+  .quiz-option + .quiz-option { margin-top: 8px; }
+  .card-accent:has(.quiz-option) { border-left: none; border-top: 3px solid var(--accent); }
+  .quiz-option { display: block; word-wrap: break-word; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; cursor: pointer; transition: all 0.2s; }
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+  .quiz-option.disabled { opacity: 0.5; pointer-events: none; }
+  .result { display: none; padding: 16px; border-radius: 8px; margin: 16px 0; }
+  .result.show { display: block; }
+  pre { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+  ul, ol { padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--accent); font-weight: 600; }
+  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .compare-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  @media (max-width: 768px) {
+    .lesson-header h1 { font-size: 1.4rem; }
+    .compare-box { grid-template-columns: 1fr; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="../../index.html" class="logo">🧠 ИИ-агенты на практике</a>
+    <a href="../../catalog.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">← Каталог</a> <span style="color: var(--border); margin: 0 8px;">|</span> <a href="../../glossary.html" style="color: var(--muted); text-decoration: none; font-size: 0.9rem;">📖 Термины</a>
+  </div>
+</header>
+
+<article class="container">
+
+  <div class="lesson-header">
+    <div class="phase">⚡ УРОВЕНЬ 6 · ВСЕГДА ВКЛЮЧЁННЫЙ АГЕНТ</div>
+    <h1>6.5 · Финал: собираем always-on агента из частей курса</h1>
+    <div class="meta">🎯 С кодом (Python) · ✅ Интерактивный квиз · ⏱️ ~15 минут</div>
+  </div>
+
+  <!-- ЗАЧЕМ -->
+  <div class="section">
+    <h2>🎯 Зачем этот урок</h2>
+    <p>У вас есть все детали. Урок 5.3 дал демона, который живёт 24/7. Урок 6.1 - follow-ups, которые агент ставит сам себе. Урок 6.2 - раны, умеющие ждать ответа. Урок 6.3 - очереди и батчи. Урок 6.4 - бюджет шума. Это итоговое упражнение: собрать из модулей каркас агента, который помнит дедлайны, ждёт ответа не блокируя работу, говорит пачками и честно молчит, когда молчать надо. Always-on агент - это не скрипт, а служба с памятью, паузами, очередями и манерами.</p>
+  </div>
+
+  <!-- ЧТО ИЗУЧАЕМ -->
+  <div class="section">
+    <h2>📚 Скелет: один тихий цикл</h2>
+    <div class="card card-accent">
+      <pre># agent.py - always-on каркас (итог уровня 6)
+import time
+from datetime import datetime
+from pathlib import Path
+
+import followups          # 6.1
+import runs               # 6.2
+import inbox              # 6.3
+from outbox import flush  # 6.3
+import budget             # 6.4
+
+INTERVAL = 60                      # тихий цикл, секунды (5.3)
+HB = Path("heartbeat.txt")         # пульс для вотчдога (5.3)
+
+def tick():
+    # 1. Сначала свои обещания: какие follow-ups созрели? (6.1)
+    for fu in followups.due():
+        followups.remind(fu)       # -> outbox P1, затем complete()
+
+    # 2. Входящие от владельца: ответы возобновляют раны (6.2)
+    for msg in inbox.unread():
+        inbox.handle(msg)
+
+    # 3. Ждущие и готовые раны - по одному шагу на виток
+    for st in runs.runnable():
+        runs.step(st)              # при вопросе -&gt; defer() (6.2)
+
+    # 4. Отправка накопленного, если окно и бюджет (6.3 + 6.4)
+    flush()
+
+    # 5. Пульс: «здоров и скучает» - тоже статус (5.3)
+    HB.write_text(datetime.now().isoformat(timespec="seconds"),
+                  encoding="utf-8")
+
+if __name__ == "__main__":
+    while True:
+        tick()
+        time.sleep(INTERVAL)</pre>
+    </div>
+    <p>Пять шагов, и каждый - из пройденного урока. Порядок важен: сначала обещания (follow-ups), потом входящие, потом работа, потом отправка. Свежий follow-up не должен ждать разбора очереди; свежий ответ владельца не должен ждать исполнения ранов.</p>
+
+    <h3>Откуда каждая деталь</h3>
+    <div class="card">
+      <table>
+        <tr><th>Часть каркаса</th><th>Откуда</th><th>Что даёт</th></tr>
+        <tr><td>Папка проекта, файлы-память</td><td>Уровень 1</td><td>Состояние переживает сессии и рестарты</td></tr>
+        <tr><td>Постусловие «сделано = факт»</td><td>Уровень 2</td><td>Ран закрывается верификатором, не словами</td></tr>
+        <tr><td>Журналы и следы</td><td>Уровень 3</td><td>outbox и sent - аудит «что хотел и что сказал»</td></tr>
+        <tr><td>Роли и контрольные вопросы</td><td>Уровень 4</td><td>Вопросы владельцу - через defer, не через гадание</td></tr>
+        <tr><td>Харнесс и откат</td><td>Уроки 5.1-5.2</td><td>Шаги рана не ломают мир при ошибке</td></tr>
+        <tr><td>Демон, пульс, вотчдог</td><td>Урок 5.3</td><td>Сам факт «жив» - спроектированная функциональность</td></tr>
+        <tr><td>Follow-ups</td><td>Урок 6.1</td><td>Дедлайны рождаются из работы, а не из календаря</td></tr>
+        <tr><td>Отложенные вызовы</td><td>Урок 6.2</td><td>Пауза без блокировки, идемпотентное возобновление</td></tr>
+        <tr><td>Inbox/outbox</td><td>Урок 6.3</td><td>Два-четыре касания в день вместо потока</td></tr>
+        <tr><td>Бюджет шума</td><td>Урок 6.4</td><td>Громкость заработана, доверие под контролем</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- УПРАЖНЕНИЕ -->
+  <div class="section">
+    <h2>🛠️ Упражнение: десять шагов</h2>
+    <div class="card card-success">
+      <ol>
+        <li>Создайте папку <code>agent/</code> и четыре файла памяти: <code>memory/follow-ups.json</code>, <code>runs/</code>, <code>outbox.jsonl</code>, <code>noise_stats.json</code> (анатомия папки, урок 1.2).</li>
+        <li>Напишите <code>followups.py</code> из урока 6.1. Добавьте один follow-up с дедлайном «завтра» и часовым поясом владельца.</li>
+        <li>Напишите <code>runs.py</code> из урока 6.2. Запустите ран, который задаёт вопрос и уходит в WAITING_INPUT.</li>
+        <li>Напишите <code>outbox.py</code> из урока 6.3. Поставьте два окна отправки близко к текущему времени, чтобы не ждать.</li>
+        <li>Напишите <code>budget.py</code> из урока 6.4 с лимитом 3 касания в день. Подключите <code>allow()/register()</code> к flush().</li>
+        <li>Соберите <code>agent.py</code> выше. Запустите. Убедитесь, что <code>heartbeat.txt</code> обновляется каждую минуту.</li>
+        <li>Ответьте «владельцем» на вопрос рана (запись в inbox). Проверьте: ран возобновился, ответ лёг в его log.</li>
+        <li>Прогон на перезапуск: убейте процесс посреди ожидания, поднимите снова. Все состояния на месте, ничего не потерялось.</li>
+        <li>Испытание лимитом: сгенерируйте пять сообщений P1 вне окна. Убедитесь, что владелец получит один дайджест, а не пять пушей.</li>
+        <li>Через неделю работы: месячная чистка (урок 4.3) - какие follow-ups мертвы, какие лимиты не пригодились, какие типы событий просятся на уровень громче.</li>
+      </ol>
+    </div>
+    <div class="card card-warning">
+      <p><strong>Диагностика молчания.</strong> Агент молчит второй час: это норма или отказ? Порядок разбора по слоям (урок 3.1): свежий heartbeat - цикл жив; due() возвращает пусто - follow-ups не созрели; outbox пуст или ждёт окна - отправлять нечего. Если все три проверки зелёные - агент просто честно молчит. Это и есть цель урока 6.4: тишина с объяснением вместо тишины загадочной.</p>
+    </div>
+  </div>
+
+  <!-- ЧЕКЛИСТ -->
+  <div class="section">
+    <h2>✅ Финальный чеклист курса</h2>
+    <ul class="checklist">
+      <li>Демон жив: heartbeat свежий, вотчдог не поднимал процесс</li>
+      <li>Follow-ups проверяются первым витком, сработавшие уходят батчем</li>
+      <li>Раны ждут ответов на диске и переживают перезапуск</li>
+      <li>Outbox ведёт журнал, P0 - редкое исключение с пост-разбором</li>
+      <li>Дневной бюджет касаний соблюдён, новые события стартуют тихо</li>
+      <li>Всё состояние - файлы: процесс можно убить и поднять заново без потерь</li>
+      <li>Доверие владельца - накопленный баланс, а не настройка</li>
+    </ul>
+  </div>
+
+  <!-- КВИЗ -->
+  <div class="section">
+    <h2>📝 Проверка понимания</h2>
+    <div class="card card-accent">
+      <p><strong>Вопрос 1:</strong> Почему тихий цикл разбирает follow-ups раньше входящих от владельца?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Потому что follow-ups старше по дате создания</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Обещание агента перед самим собой старше любой новой работы: созревший follow-up не должен ждать разбора почты</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Потому что так быстрее работает цикл</div>
+      <div class="result" id="result1"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 2:</strong> Агент молчит два часа, heartbeat свежий. Первый шаг диагностики?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Перезапустить демон: раз молчит - значит завис</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Посмотреть follow-ups и outbox: скорее всего, созрелших обещаний нет и окно отправки ещё не наступило. Тишина с объяснением - норма</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Писать владельцу «я жив» каждые полчаса</div>
+      <div class="result" id="result2"></div>
+    </div>
+    <div class="card card-accent">
+      <p><strong>Вопрос 3:</strong> Что в каркасе обязано быть файлами, а не памятью процесса?</p>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">A) Только heartbeat: он и есть вся память</div>
+      <div class="quiz-option" onclick="checkAnswer(this, true)">B) Follow-ups, состояния ранов, outbox, статистика шума - всё состояние на диске, иначе перезапуск убивает рабочий день</div>
+      <div class="quiz-option" onclick="checkAnswer(this, false)">C) Ничего: демон работает вечно, память не теряется</div>
+      <div class="result" id="result3"></div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ -->
+  <div class="section">
+    <div class="card card-success">
+      <h3>🎯 Главное из урока и курса</h3>
+      <p><strong>Always-on агент - служба с памятью, паузами, очередями и манерами.</strong> Механика уровня 5 даёт надёжность: демон жив, ошибки в failed/, откаты работают. Поведение уровня 6 даёт пользу без раздражения: агент помнит дедлайны, ждёт ответа, говорит пачками и зарабатывает право говорить громче. Соберите каркас, прогоните на тесте, и у вас будет напарник, который доводит задачи до результата и честно молчит, когда молчать надо. Это и был ответ на вопрос курса из урока 0.1: «сказал готово» ≠ «сделано» - поэтому мы строим систему, где «сделано» решает проверка, а молчание агента понятно и предсказуемо.</p>
+    </div>
+    <div class="card">
+      <p style="color: var(--muted); font-size: 0.85rem;">📚 По мотивам статьи Anthropic «Building always-on agents» (ноябрь 2026); каркас собран из модулей уровней 5-6 курса, примеры адаптированы.</p>
+    </div>
+  </div>
+
+  <div class="nav-footer">
+    <a href="../06-noise-budget/index.html" class="nav-btn">← Предыдущий урок</a>
+    <a href="../../catalog.html" class="nav-btn primary">Курс пройден → в каталог</a>
+  </div>
+
+</article>
+<footer>
+  <div class="container">
+    <p>© 2026 Artur A. · ИИ-агенты на практике</p>
+  </div>
+</footer>
+
+<script>
+function checkAnswer(element, isCorrect) {
+  const card = element.closest('.card');
+  const options = card.querySelectorAll('.quiz-option');
+  const resultDiv = card.querySelector('.result');
+  if (isCorrect) {
+    options.forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      if (opt === element) opt.classList.add('correct');
+      else opt.classList.add('disabled');
+    });
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(16,185,129,0.1)';
+    resultDiv.style.border = '1px solid var(--success)';
+    resultDiv.innerHTML = '<strong>✅ Правильно!</strong>';
+  } else {
+    element.classList.add('wrong');
+    element.style.pointerEvents = 'none';
+    resultDiv.classList.add('show');
+    resultDiv.style.background = 'rgba(245,158,11,0.1)';
+    resultDiv.style.border = '1px solid var(--warning)';
+    resultDiv.innerHTML = '<strong>⚠️ Не совсем. Попробуйте другой вариант.</strong>';
+  }
+}
+</script>
+
+</body>
+</html>

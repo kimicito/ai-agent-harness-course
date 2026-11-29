@@ -49,7 +49,7 @@
   <div class="page-header">
     <div class="phase">КАТАЛОГ УРОКОВ</div>
     <h1>Программа по уровням</h1>
-    <p>Начните с Уровня 0 — он опубликован полностью. Остальные уровни появятся по мере готовности.</p>
+    <p>Все 7 уровней опубликованы: 30 уроков от первого договора с агентом до всегда включённого агента, который живёт вне расписания. Идите по порядку - каждый уровень опирается на предыдущий.</p>
   </div>
 
   <div class="level-block">
@@ -240,6 +240,43 @@
         <h3>/learn: агент учится на поправках</h3>
         <p>Дистилляция успешной траектории в скилл, поправки как золото, staging-гейт человека и правки промпта только через эвал-набор.</p>
         <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~15 минут</span><span>🛒 🏒 🧑‍💼 примеры</span></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="level-block">
+    <h2>⚡ Уровень 6 · Всегда включённый агент</h2>
+    <p>Follow-ups, отложенные вызовы, inbox/outbox и бюджет шума - агент, который живёт вне расписания и зарабатывает внимание. По мотивам статьи Anthropic «Building always-on agents» (ноябрь 2026).</p>
+    <div class="lesson-list">
+      <a href="lessons/06-follow-ups/index.html" class="lesson-card">
+        <div class="num">УРОК 6.1</div>
+        <h3>Follow-ups против расписаний: дедлайны, которые агент ставит сам себе</h3>
+        <p>Cron спрашивает, который час. Follow-up спрашивает, выполнено ли условие. Схема JSON на живом файле памяти агента, тихая проверка, молчаливое снятие выполненного, done_at после отправки.</p>
+        <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~12 минут</span><span>🛒 ⚖️ 👥 примеры</span></div>
+      </a>
+      <a href="lessons/06-deferred-calls/index.html" class="lesson-card">
+        <div class="num">УРОК 6.2</div>
+        <h3>Отложенный вызов: ран, который умеет ждать ответа</h3>
+        <p>Конечный автомат рана: RUNNING, WAITING_INPUT, RESUMED, DONE, FAILED. Пауза без блокировки цикла, состояние на диске, идемпотентное возобновление по ответу с run_id.</p>
+        <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~13 минут</span><span>🛒 ⚖️ 📢 примеры</span></div>
+      </a>
+      <a href="lessons/06-inbox-outbox/index.html" class="lesson-card">
+        <div class="num">УРОК 6.3</div>
+        <h3>Входящие и исходящие: очереди, батчи, приоритеты</h3>
+        <p>Outbox: сообщение сначала в журнал, отправка отдельным шагом. P0 сразу, P1 и P2 одним дайджестом в окна. Inbox: ack сразу, действие по очереди. Два-четыре касания в день.</p>
+        <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~12 минут</span><span>📥 🛒 📈 примеры</span></div>
+      </a>
+      <a href="lessons/06-noise-budget/index.html" class="lesson-card">
+        <div class="num">УРОК 6.4</div>
+        <h3>Бюджет шума: начинай тихо, зарабатывай внимание</h3>
+        <p>Лестница громкости: наблюдатель, докладчик, советчик, действующий. Ложная тревога дороже пропущенной. Лимиты касаний и P0 как гейт перед отправкой.</p>
+        <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~11 минут</span><span>🛒 ⚖️ 👥 примеры</span></div>
+      </a>
+      <a href="lessons/06-always-on-build/index.html" class="lesson-card">
+        <div class="num">УРОК 6.5</div>
+        <h3>Финал: собираем always-on агента из частей курса</h3>
+        <p>Демон + follow-ups + отложенные вызовы + outbox + бюджет шума. Скелет на Python, десять шагов сборки, диагностика молчания, финальный чеклист курса.</p>
+        <div class="meta"><span class="badge-green">✅ квиз</span><span>⏱️ ~15 минут</span><span>🧩 сборка каркаса</span></div>
       </a>
     </div>
   </div>
